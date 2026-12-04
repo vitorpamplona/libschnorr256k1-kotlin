@@ -24,6 +24,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
 /** SHA-256 against the FIPS 180-2 examples, on every platform's implementation. */
@@ -64,5 +65,18 @@ class Sha256Test {
             assertSame(out, sha256Into(out, buf, len))
             assertContentEquals(sha256(buf.copyOf(len)), out, "length $len")
         }
+    }
+
+    // The JVM and Android keep one MessageDigest per thread: a call it rejects must not leave bytes
+    // in it for the next hash.
+    @Test
+    fun aRejectedCallLeavesTheNextHashIntact() {
+        val abc = "abc".encodeToByteArray()
+        assertFailsWith<IllegalArgumentException> { sha256Into(ByteArray(16), abc, 3) }
+        assertFailsWith<IllegalArgumentException> { sha256Into(ByteArray(32), abc, 4) }
+        assertEquals(
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            sha256Into(ByteArray(32), abc, 3).toHexKey(),
+        )
     }
 }

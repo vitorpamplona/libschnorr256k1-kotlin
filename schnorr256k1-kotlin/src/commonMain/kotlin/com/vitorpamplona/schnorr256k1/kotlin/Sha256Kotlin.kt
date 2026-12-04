@@ -110,7 +110,7 @@ internal object Sha256Kotlin {
         return out
     }
 
-    val IV =
+    private val IV =
         intArrayOf(
             0x6a09e667,
             -0x4498517b,
@@ -191,7 +191,7 @@ internal object Sha256Kotlin {
         )
 
     /** One SHA-256 block, block[off, off + 64), into state; w is a 64-word scratch schedule. */
-    fun compress(
+    private fun compress(
         state: IntArray,
         block: ByteArray,
         off: Int,

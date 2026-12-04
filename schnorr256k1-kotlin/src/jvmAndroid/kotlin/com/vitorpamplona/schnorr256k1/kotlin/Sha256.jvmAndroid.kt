@@ -35,6 +35,9 @@ internal actual fun sha256Into(
     buf: ByteArray,
     len: Int,
 ): ByteArray {
+    // Checked before update: a digest that throws after it keeps the bytes, and this thread's next
+    // hash would start from them.
+    require(len >= 0 && len <= buf.size && out.size >= 32)
     val md = digest.get()
     md.update(buf, 0, len)
     md.digest(out, 0, 32)
