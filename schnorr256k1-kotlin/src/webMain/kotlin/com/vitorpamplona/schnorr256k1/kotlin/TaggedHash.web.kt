@@ -20,15 +20,5 @@
  */
 package com.vitorpamplona.schnorr256k1.kotlin
 
-import com.vitorpamplona.crypto.sha2.sha256Into
-
-/** crypto-kmp's SHA-256 over the whole buffer. */
-internal actual class TaggedHash actual constructor(
-    prefix: ByteArray,
-) {
-    actual fun hashInto(
-        out: ByteArray,
-        buf: ByteArray,
-        len: Int,
-    ): ByteArray = sha256Into(out, buf, len)
-}
+/** Pure-Kotlin SHA-256 here, so the tagged hash skips the prefix block: see [MidstateTaggedHash]. */
+internal actual typealias TaggedHash = MidstateTaggedHash

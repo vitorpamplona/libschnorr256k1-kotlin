@@ -130,13 +130,6 @@ kotlin {
     }
 
     sourceSets {
-        commonMain {
-            dependencies {
-                // SHA-256 (BIP-340 tagged hashes)
-                implementation(libs.crypto)
-            }
-        }
-
         commonTest {
             dependencies {
                 implementation(libs.kotlin.test)

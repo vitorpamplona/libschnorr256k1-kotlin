@@ -20,7 +20,7 @@
  */
 package com.vitorpamplona.schnorr256k1.kotlin
 
-import com.vitorpamplona.crypto.sha2.sha256 as cryptoSha256
+import com.vitorpamplona.schnorr256k1.kotlin.sha256 as platformSha256
 
 /**
  * BIP-340 Schnorr signatures and key operations on secp256k1, in pure Kotlin.
@@ -154,7 +154,7 @@ public object Schnorr256k1 {
     /** `n - seckey`, or null if [seckey] is not a valid secret key. Not in libschnorr256k1-kmp's API. */
     public fun privkeyNegate(seckey: ByteArray): ByteArray? = orNull { Secp256k1.privKeyNegate(seckey) }
 
-    public fun sha256(data: ByteArray): ByteArray? = cryptoSha256(data)
+    public fun sha256(data: ByteArray): ByteArray? = platformSha256(data)
 
     /** BIP-340 tagged hash: `sha256(sha256(tag) || sha256(tag) || msg)`. */
     public fun taggedHash(

@@ -35,13 +35,13 @@ plugins {
 
 magpie {
     group("com.vitorpamplona.schnorr256k1")
-    group("com.vitorpamplona.crypto")
 }
 ```
 
-From 1.0.3 on, its dependency [crypto-kmp](https://github.com/vitorpamplona/crypto-kmp) is released on
-Nostr + Blossom only, so a build needs the `com.vitorpamplona.crypto` group above wherever it
-takes this library from, Maven Central included.
+It depends on nothing but the Kotlin standard library. Up to 1.0.3 it took SHA-256 from
+[crypto-kmp](https://github.com/vitorpamplona/crypto-kmp); 1.0.3's version of it is released on
+Nostr + Blossom only, so a build of 1.0.3 also needs `group("com.vitorpamplona.crypto")` above,
+wherever it takes this library from.
 
 Commit the `gradle/magpie.lock` it writes.
 

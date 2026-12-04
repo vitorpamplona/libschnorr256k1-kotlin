@@ -6,16 +6,11 @@ pluginManagement {
     }
 }
 
-// crypto-kmp (vitorpamplona/crypto-kmp) is released on Nostr + Blossom: the Magpie settings plugin
-// serves its group, trusting only the release key vitorpamplona.com names as `releases`, and
-// gradle/magpie.lock pins that key and every resolved version's files. It also puts the publish plugin
-// (com.vitorpamplona.magpie.publish) on the classpath, so build scripts apply that one by id alone.
+// Magpie's settings plugin puts its publish plugin (com.vitorpamplona.magpie.publish, releases to
+// Nostr + Blossom) on the classpath, so build scripts apply that one by id alone. No dependency comes
+// from Nostr + Blossom, so it serves no group here.
 plugins {
     id("com.vitorpamplona.magpie") version "0.2.3"
-}
-
-magpie {
-    group("com.vitorpamplona.crypto")
 }
 
 dependencyResolutionManagement {
