@@ -30,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Sign, verify and ECDH from many threads at once must give the single-threaded answers.
@@ -68,9 +69,10 @@ class ConcurrencyTest {
         }
     }
 
+    // runTest's default 60 s is too short on Kotlin/JS, where every Long is emulated in software.
     @Test
     fun parallelOperationsMatchSequentialResults() =
-        runTest {
+        runTest(timeout = 10.minutes) {
             val cases = cases(48)
             val threads = 8
             val rounds = 6
