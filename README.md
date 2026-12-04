@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/github/license/vitorpamplona/libschnorr256k1-kotlin?labelColor=27303D&color=0877d2)](LICENSE)
 
 BIP-340 Schnorr signatures and key operations on secp256k1, in pure Kotlin Multiplatform: no JNI,
-no native library to ship, no WASM. It has the same API as
+no native library or WebAssembly module of C code to ship. It has the same API as
 [libschnorr256k1-kmp](https://github.com/vitorpamplona/libschnorr256k1-kmp), the bindings to the C
 library [libschnorr256k1](https://github.com/vitorpamplona/libschnorr256k1), so an app can switch
 between the two by changing a dependency and an import.
@@ -52,6 +52,7 @@ Commit the `gradle/magpie.lock` it writes.
 | JVM (21+) | `Math.unsignedMultiplyHigh` for the 64x64 high product |
 | Android (minSdk 26) | `Math.multiplyHigh` from API 31, `unsignedMultiplyHigh` from 35, a software multiply below |
 | iOS, macOS (arm64), Linux (x86-64) | Kotlin/Native; the high product is one `umulh`/`mul` through a tiny inlined C helper (`src/nativeInterop/cinterop/mulhi.def`) |
+| JavaScript (`js`), WebAssembly (`wasmJs`) | Browsers and Node.js; the high product from four 32-bit sub-products (WebAssembly has no 64x64->128 multiply). Kotlin/JS emulates every `Long` in software, so prefer `wasmJs` where speed matters |
 
 ## Use
 
@@ -135,6 +136,7 @@ BIP-340.
 ./gradlew installGitHook                          # pre-commit (spotless) and pre-push (the CI checks)
 ./gradlew :schnorr256k1-kotlin:jvmTest            # also cross-validates against libsecp256k1 and libschnorr256k1
 ./gradlew :schnorr256k1-kotlin:linuxX64Test       # macOS: macosArm64Test, iosSimulatorArm64Test
+./gradlew :schnorr256k1-kotlin:jsNodeTest :schnorr256k1-kotlin:wasmJsNodeTest
 ./gradlew :schnorr256k1-kotlin:checkKotlinAbi     # the public API matches schnorr256k1-kotlin/api/
 ./gradlew spotlessApply
 ```

@@ -20,7 +20,9 @@ the C libraries.
   (`Math.unsignedMultiplyHigh`, `Long.compareUnsigned`), `androidMain` (API-gated
   `Math.multiplyHigh`/`unsignedMultiplyHigh`, a software multiply below API 31, the xor-trick
   compare), and `nativeMain` above `appleMain` and `linuxMain` (per-thread scratch through a
-  `@ThreadLocal` array, and the hardware multiply-high).
+  `@ThreadLocal` array, and the hardware multiply-high), and `webMain` above `js` and `wasmJs`
+  (one scratch value per ScratchLocal, since a module instance runs on one thread; the
+  four-sub-product multiply-high, as WebAssembly has no 64x64->128 multiply).
 - `schnorr256k1-kotlin/src/nativeInterop/cinterop/mulhi.def` — two C helpers for the 64x64
   high product, bound with `@GCUnsafeCall` so the call skips cinterop's GC state switch and LLVM
   inlines the body into one `mul`/`umulh`. Their symbols are `schnorr256k1kt_*` so they cannot
@@ -69,7 +71,7 @@ the C libraries.
   emulators at API 26, 31 and 35, one per path.
 - JVM target is 21: Quartz targets 21, and a dependency can't need a newer JVM than its user.
 - Before pushing: `./gradlew spotlessApply`, then
-  `./gradlew :schnorr256k1-kotlin:checkKotlinAbi :schnorr256k1-kotlin:jvmTest :schnorr256k1-kotlin:testAndroidHostTest :schnorr256k1-kotlin:linuxX64Test :schnorr256k1-kotlin:compileCommonMainKotlinMetadata :schnorr256k1-kotlin:compileNativeMainKotlinMetadata :schnorr256k1-kotlin:compileAppleMainKotlinMetadata`
+  `./gradlew :schnorr256k1-kotlin:checkKotlinAbi :schnorr256k1-kotlin:jvmTest :schnorr256k1-kotlin:testAndroidHostTest :schnorr256k1-kotlin:linuxX64Test :schnorr256k1-kotlin:jsNodeTest :schnorr256k1-kotlin:wasmJsNodeTest :schnorr256k1-kotlin:compileCommonMainKotlinMetadata :schnorr256k1-kotlin:compileNativeMainKotlinMetadata :schnorr256k1-kotlin:compileAppleMainKotlinMetadata`
   (the pre-push hook runs these; `./gradlew installGitHook` installs it).
 - **Explicit API mode** is on: every public declaration says `public`, and
   `schnorr256k1-kotlin/api/` records the public ABI. A deliberate API change runs

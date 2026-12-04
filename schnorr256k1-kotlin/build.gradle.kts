@@ -1,5 +1,6 @@
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.SourcesJar
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
@@ -73,6 +74,23 @@ kotlin {
     iosSimulatorArm64()
     macosArm64()
     linuxX64()
+
+    // Kotlin/JS and Kotlin/Wasm. The klibs run in browsers and Node.js alike; the tests run on
+    // Node.js only, which needs no browser on CI. Mocha's default 2 s per test is too short for
+    // the suites' loops on Kotlin/JS, where every Long is emulated in software. (Kotlin/Wasm's
+    // Node.js tests don't run under Mocha and have no per-test timeout.)
+    js {
+        nodejs {
+            testTask {
+                useMocha { timeout = "600s" }
+            }
+        }
+    }
+
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        nodejs()
+    }
 
     // Hardware 64x64->128 multiply-high on Kotlin/Native (nativeMulhiCinterop's
     // MultiplyHigh.native.kt): C helpers in src/nativeInterop/cinterop/mulhi.def, bound with
@@ -212,6 +230,23 @@ kotlin {
         getByName("linuxX64Main").dependsOn(linuxMain)
         getByName("linuxX64Test").dependsOn(linuxTest)
 
+        // Kotlin/JS and Kotlin/Wasm: one thread per module instance (a Web Worker loads its own),
+        // and no hardware multiply-high to call.
+        val webMain =
+            create("webMain") {
+                dependsOn(commonMain.get())
+            }
+
+        val webTest =
+            create("webTest") {
+                dependsOn(commonTest.get())
+            }
+
+        listOf("js", "wasmJs").forEach {
+            getByName("${it}Main").dependsOn(webMain)
+            getByName("${it}Test").dependsOn(webTest)
+        }
+
         // MultiplyHigh.native.kt's @GCUnsafeCall, for the shared metadata compiles. Every source
         // set that depends on nativeMain must declare the same opt-in.
         listOf(
@@ -250,7 +285,7 @@ mavenPublishing {
         name = "schnorr256k1-kotlin"
         description =
             "Pure-Kotlin BIP-340 Schnorr signatures, ECDH and key tweaks on secp256k1 for JVM, " +
-            "Android, iOS, macOS and Linux"
+            "Android, iOS, macOS, Linux, JavaScript and WebAssembly"
         inceptionYear = "2026"
         url = "https://github.com/vitorpamplona/libschnorr256k1-kotlin/"
         licenses {
