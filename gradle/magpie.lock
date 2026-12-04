@@ -1,3 +1,0 @@
-# Magpie lock file. Commit it: it pins the key each group's domain vouched for and the
-# manifest each resolved version came from. A change to either fails the build.
-version 1
