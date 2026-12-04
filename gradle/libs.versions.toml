@@ -6,6 +6,7 @@ android-compileSdk = "37"
 android-minSdk = "26"
 kotlin = "2.4.21"
 kotlinxCoroutines = "1.11.0"
+magpie = "0.2.3"
 mavenPublish = "0.37.0"
 # libschnorr256k1-kmp 1.1.0's code, built by JitPack at that commit (settings.gradle.kts): a test dependency.
 schnorr256k1Kmp = "f19cabc890"
@@ -26,4 +27,7 @@ secp256k1-kmp-jni-jvm = { group = "fr.acinq.secp256k1", name = "secp256k1-kmp-jn
 androidKotlinMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 diffplugSpotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+# Releases to Nostr + Blossom (publishToNostr). No dependency comes from there, so Magpie's settings
+# plugin, which resolves them, isn't applied.
+magpie-publish = { id = "com.vitorpamplona.magpie.publish", version.ref = "magpie" }
 vanniktech-mavenPublish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }
