@@ -20,15 +20,23 @@
  */
 package com.vitorpamplona.schnorr256k1.kotlin
 
-/** Kotlin/JS and Kotlin/Wasm field multiply/square: the unfused path (mulWide + reduceWide). */
+/**
+ * Kotlin/Wasm field multiply/square: the fused path (fieldMulReduceWith), with the four-sub-product
+ * multiply-high inlined at each of its call sites, as on Android below API 31. WebAssembly has no
+ * 64x64->128 multiply, so each multiply-high is four i64 multiplies, here inlined into one
+ * function instead of called from mulWide and reduceWide. On Node.js 22 (x86-64) against the unfused path (mulWide + reduceWide): verify 191-202 us
+ * against 257-258, sign 103-112 us against 151-156, ECDH 194-201 us against 244-252.
+ *
+ * The carries keep the xor-trick compare: `a.toULong() < b.toULong()` measured 2.6x slower on
+ * every operation.
+ */
 internal actual fun fieldMulReduce(
     out: Fe4,
     a: Fe4,
     b: Fe4,
     w: Wide8,
 ) {
-    U256.mulWide(w, a, b)
-    FieldP.reduceWide(out, w)
+    fieldMulReduceWith(out, a, b, w) { x, y -> unsignedMultiplyHighFallback(x, y) }
 }
 
 internal actual fun fieldSqrReduce(
@@ -36,6 +44,5 @@ internal actual fun fieldSqrReduce(
     a: Fe4,
     w: Wide8,
 ) {
-    U256.sqrWide(w, a)
-    FieldP.reduceWide(out, w)
+    fieldSqrReduceWith(out, a, w) { x, y -> unsignedMultiplyHighFallback(x, y) }
 }

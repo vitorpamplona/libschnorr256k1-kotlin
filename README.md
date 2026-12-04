@@ -52,7 +52,7 @@ Commit the `gradle/magpie.lock` it writes.
 | JVM (21+) | `Math.unsignedMultiplyHigh` for the 64x64 high product |
 | Android (minSdk 26) | `Math.multiplyHigh` from API 31, `unsignedMultiplyHigh` from 35, a software multiply below |
 | iOS, macOS (arm64), Linux (x86-64) | Kotlin/Native; the high product is one `umulh`/`mul` through a tiny inlined C helper (`src/nativeInterop/cinterop/mulhi.def`) |
-| JavaScript (`js`), WebAssembly (`wasmJs`) | Browsers and Node.js; the high product from four 32-bit sub-products (WebAssembly has no 64x64->128 multiply). Kotlin/JS emulates every `Long` in software, so prefer `wasmJs` where speed matters: on Node.js 22 (x86-64) a verify takes about 0.27 ms on `wasmJs` and 17 ms on `js` |
+| JavaScript (`js`), WebAssembly (`wasmJs`) | Browsers and Node.js; the high product from four 32-bit sub-products (WebAssembly has no 64x64->128 multiply). Kotlin/JS emulates every `Long` in software, so prefer `wasmJs` where speed matters: on Node.js 22 (x86-64) a verify takes about 0.2 ms on `wasmJs` and 17 ms on `js` |
 
 ## Use
 

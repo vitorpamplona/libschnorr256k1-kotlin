@@ -23,7 +23,9 @@ the C libraries.
   compare), and `nativeMain` above `appleMain` and `linuxMain` (per-thread scratch through a
   `@ThreadLocal` array, and the hardware multiply-high), and `webMain` above `js` and `wasmJs`
   (one scratch value per ScratchLocal, since a module instance runs on one thread; the
-  four-sub-product multiply-high, as WebAssembly has no 64x64->128 multiply).
+  four-sub-product multiply-high, as WebAssembly has no 64x64->128 multiply). The field multiply
+  differs: `wasmJsMain` takes the fused `fieldMulReduceWith` (~25% faster there), `jsMain` the
+  unfused path (the fused one is ~10% slower on Kotlin/JS).
 - `schnorr256k1-kotlin/src/nativeInterop/cinterop/mulhi.def` — two C helpers for the 64x64
   high product, bound with `@GCUnsafeCall` so the call skips cinterop's GC state switch and LLVM
   inlines the body into one `mul`/`umulh`. Their symbols are `schnorr256k1kt_*` so they cannot
