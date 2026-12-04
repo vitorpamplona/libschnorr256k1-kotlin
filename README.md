@@ -99,19 +99,6 @@ caches publish their entries with release/acquire ordering.
   multiplication per signature. Until 2026-11-07 the batch summed the signatures without weights,
   and two invalid signatures crafted to cancel (`s1 + d`, `s2 - d`) passed.
 
-## Fixed before the first release (1.0.2; 1.0.0 and 1.0.1 were tagged but never published)
-
-- **Square roots of small values.** The field multiply leaves results below 2²⁵⁶, not below p, and
-  the square root compared `out²` with its input without reducing it. For an input below
-  2²⁵⁶ − p (x³ + 7 for a small x) it rejected valid roots, so points such as x = 1 failed to
-  parse or lift. Affine coordinates and the equality tests of point addition are now reduced too.
-  Random inputs reach none of these with any real probability (about 2⁻²²⁴); chosen ones did.
-- **`pubkeyCompress` validates its input**, as libsecp256k1 does; it used to re-encode any 65 or
-  33 bytes with the right prefix, on the curve or not.
-- **Batch verification is weighted** (BIP-340), so invalid signatures cannot cancel.
-- **`privkeyTweakAdd` validates its inputs**, as libsecp256k1 does: the secret key in [1, n), the
-  tweak below n. It used to reduce both mod n first, so a tweak of n (≡ 0) returned the key.
-
 ## Differences from libschnorr256k1-kmp
 
 The JVM tests call both libraries side by side (`Schnorr256k1ApiParityTest`), with libsecp256k1
