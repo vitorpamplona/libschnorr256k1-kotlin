@@ -22,8 +22,6 @@
 
 package com.vitorpamplona.schnorr256k1.kotlin
 
-import com.vitorpamplona.crypto.sha2.sha256
-import com.vitorpamplona.crypto.sha2.sha256Into
 import com.vitorpamplona.schnorr256k1.kotlin.Secp256k1.ecdhXOnly
 import com.vitorpamplona.schnorr256k1.kotlin.Secp256k1.privKeyTweakAdd
 import com.vitorpamplona.schnorr256k1.kotlin.Secp256k1.pubKeyCompress

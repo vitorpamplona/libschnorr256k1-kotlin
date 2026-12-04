@@ -20,9 +20,7 @@
  */
 package com.vitorpamplona.schnorr256k1.kotlin
 
-import com.vitorpamplona.crypto.sha2.sha256Into
-
-/** The platform SHA-256 over the whole buffer: on the JVM and Android it beats a Kotlin midstate. */
+/** The platform SHA-256 (MessageDigest) over the whole buffer: on the JVM and Android it beats a Kotlin midstate. */
 internal actual class TaggedHash actual constructor(
     prefix: ByteArray,
 ) {

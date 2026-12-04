@@ -49,6 +49,11 @@ jobs:
       - name: Check Linux native
         run: ./gradlew :schnorr256k1-kotlin:linuxX64Test
 
+      # commonTest on Node.js: Kotlin/JS (software Long) and Kotlin/Wasm (the four-sub-product
+      # multiply-high, ScratchLocal without threads).
+      - name: Check JavaScript and WebAssembly
+        run: ./gradlew :schnorr256k1-kotlin:jsNodeTest :schnorr256k1-kotlin:wasmJsNodeTest
+
       # The shared native source sets compile as metadata: a missing @GCUnsafeCall opt-in or
       # Apple-only drift fails here in minutes instead of in the macOS job.
       - name: Check common, native and Apple code compiles

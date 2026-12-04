@@ -20,24 +20,34 @@
  */
 package com.vitorpamplona.schnorr256k1.kotlin
 
-import com.vitorpamplona.crypto.sha2.sha256
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 
 class TaggedHashTest {
+    // TaggedHash (MessageDigest on the JVM and Android, MidstateTaggedHash elsewhere) and
+    // MidstateTaggedHash itself, everywhere, against plain SHA-256 of the whole buffer.
     @Test
     fun matchesSha256OfTheWholeBufferAtEveryLength() {
+        check { prefix -> TaggedHash(prefix)::hashInto }
+    }
+
+    @Test
+    fun midstateMatchesSha256OfTheWholeBufferAtEveryLength() {
+        check { prefix -> MidstateTaggedHash(prefix)::hashInto }
+    }
+
+    private fun check(hasher: (ByteArray) -> (ByteArray, ByteArray, Int) -> ByteArray) {
         val r = Random(0x7A6)
         for (tag in listOf("BIP0340/challenge", "BIP0340/aux", "BIP0340/nonce", "BIP0340/batch")) {
             val prefix = sha256(tag.encodeToByteArray()).let { it + it }
-            val hash = TaggedHash(prefix)
+            val hashInto = hasher(prefix)
             // 64 (prefix only) to 330: tails that pad within one block, need a second (55, 56 and
             // up), and fill whole blocks.
             for (len in 64..330) {
                 val buf = prefix + r.nextBytes(len - 64) + r.nextBytes(7) // bytes past len are ignored
                 val expected = sha256(buf.copyOf(len))
-                assertContentEquals(expected, hash.hashInto(ByteArray(32), buf, len), "$tag, length $len")
+                assertContentEquals(expected, hashInto(ByteArray(32), buf, len), "$tag, length $len")
             }
         }
     }

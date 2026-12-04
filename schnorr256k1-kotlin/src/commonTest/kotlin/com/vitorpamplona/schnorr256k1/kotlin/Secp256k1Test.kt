@@ -326,12 +326,8 @@ class Secp256k1Test {
         val result =
             com.vitorpamplona.schnorr256k1.kotlin.Secp256k1
                 .taggedHash(tag, msg)
-        val tagHash =
-            com.vitorpamplona.crypto.sha2
-                .sha256(tag.encodeToByteArray())
-        val expected =
-            com.vitorpamplona.crypto.sha2
-                .sha256(tagHash + tagHash + msg)
+        val tagHash = sha256(tag.encodeToByteArray())
+        val expected = sha256(tagHash + tagHash + msg)
         assertEquals(expected.toHexKey(), result.toHexKey())
     }
 

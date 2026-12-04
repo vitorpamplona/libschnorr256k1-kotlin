@@ -25,8 +25,8 @@ package com.vitorpamplona.schnorr256k1.kotlin
  * the 64-byte prefix in buf[0, 64) and the data after it, and [hashInto] hashes buf[0, len).
  *
  * Where SHA-256 is fast (the JVM's and Android's, hardware-accelerated) it hashes the buffer as
- * it is. Kotlin/Native's SHA-256 is pure Kotlin, so there it starts from the state after the
- * prefix (one 64-byte block, compressed once per tag) and skips that block on every call.
+ * it is. Elsewhere SHA-256 is pure Kotlin, so there it starts from the state after the prefix (one
+ * 64-byte block, compressed once per tag) and skips that block on every call ([MidstateTaggedHash]).
  */
 internal expect class TaggedHash(
     prefix: ByteArray,

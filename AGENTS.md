@@ -15,12 +15,17 @@ the C libraries.
 - `schnorr256k1-kotlin/` — the library, in `com.vitorpamplona.schnorr256k1.kotlin`.
   `Schnorr256k1.kt` is the whole public API (a facade); everything else is `internal`:
   `Secp256k1` (the operations), `ECPoint`, `FieldP`, `ScalarN`, `U256`, `Glv`, `KeyCodec`,
-  `SafeGcd`.
-- Source sets: `jvmAndroid` (java.lang.ThreadLocal scratch, shared by JVM and Android), `jvmMain`
+  `SafeGcd`, `Sha256Kotlin` and `MidstateTaggedHash`.
+- Source sets: `jvmAndroid` (java.lang.ThreadLocal scratch and MessageDigest's SHA-256, shared by
+  JVM and Android), `jvmMain`
   (`Math.unsignedMultiplyHigh`, `Long.compareUnsigned`), `androidMain` (API-gated
   `Math.multiplyHigh`/`unsignedMultiplyHigh`, a software multiply below API 31, the xor-trick
   compare), and `nativeMain` above `appleMain` and `linuxMain` (per-thread scratch through a
-  `@ThreadLocal` array, and the hardware multiply-high).
+  `@ThreadLocal` array, and the hardware multiply-high), and `webMain` above `js` and `wasmJs`
+  (one scratch value per ScratchLocal, since a module instance runs on one thread; the
+  four-sub-product multiply-high, as WebAssembly has no 64x64->128 multiply). The field multiply
+  differs: `wasmJsMain` takes the fused `fieldMulReduceWith` (~25% faster there), `jsMain` the
+  unfused path (the fused one is ~10% slower on Kotlin/JS).
 - `schnorr256k1-kotlin/src/nativeInterop/cinterop/mulhi.def` — two C helpers for the 64x64
   high product, bound with `@GCUnsafeCall` so the call skips cinterop's GC state switch and LLVM
   inlines the body into one `mul`/`umulh`. Their symbols are `schnorr256k1kt_*` so they cannot
@@ -55,8 +60,9 @@ the C libraries.
 - **Variable time.** Scalar multiplication and inversion take time that depends on their inputs,
   secrets included; constant time is not a goal for now (`docs/...constant-time-audit.md`). Say
   so in any API doc where it matters.
-- **Dependencies:** crypto-kmp (SHA-256) and the Kotlin stdlib only. ACINQ's secp256k1-kmp and
-  libschnorr256k1-kmp are test dependencies. A new dependency needs its license checked against
+- **Dependencies:** the Kotlin stdlib only. SHA-256 is our own: `MessageDigest` on the JVM and
+  Android, `Sha256Kotlin` (pure Kotlin, with a per-tag midstate in `MidstateTaggedHash`) elsewhere.
+  ACINQ's secp256k1-kmp and libschnorr256k1-kmp are test dependencies. A new dependency needs its license checked against
   its actual `LICENSE` file first, and a very good reason.
 - Code ported from elsewhere keeps its attribution (`SafeGcd.kt` is libsecp256k1's
   `modinv64_var`, MIT).
@@ -69,7 +75,7 @@ the C libraries.
   emulators at API 26, 31 and 35, one per path.
 - JVM target is 21: Quartz targets 21, and a dependency can't need a newer JVM than its user.
 - Before pushing: `./gradlew spotlessApply`, then
-  `./gradlew :schnorr256k1-kotlin:checkKotlinAbi :schnorr256k1-kotlin:jvmTest :schnorr256k1-kotlin:testAndroidHostTest :schnorr256k1-kotlin:linuxX64Test :schnorr256k1-kotlin:compileCommonMainKotlinMetadata :schnorr256k1-kotlin:compileNativeMainKotlinMetadata :schnorr256k1-kotlin:compileAppleMainKotlinMetadata`
+  `./gradlew :schnorr256k1-kotlin:checkKotlinAbi :schnorr256k1-kotlin:jvmTest :schnorr256k1-kotlin:testAndroidHostTest :schnorr256k1-kotlin:linuxX64Test :schnorr256k1-kotlin:jsNodeTest :schnorr256k1-kotlin:wasmJsNodeTest :schnorr256k1-kotlin:compileCommonMainKotlinMetadata :schnorr256k1-kotlin:compileNativeMainKotlinMetadata :schnorr256k1-kotlin:compileAppleMainKotlinMetadata`
   (the pre-push hook runs these; `./gradlew installGitHook` installs it).
 - **Explicit API mode** is on: every public declaration says `public`, and
   `schnorr256k1-kotlin/api/` records the public ABI. A deliberate API change runs

@@ -68,12 +68,15 @@ class ConcurrencyTest {
         }
     }
 
+    // On Kotlin/JS and Kotlin/Wasm the "threads" below take turns on one event loop (none of them
+    // suspends), so they can't race: a token run there only checks that the test itself works,
+    // instead of ~170 s of sequential signing on Kotlin/JS.
     @Test
     fun parallelOperationsMatchSequentialResults() =
         runTest {
-            val cases = cases(48)
-            val threads = 8
-            val rounds = 6
+            val cases = cases(if (hasThreads) 48 else 4)
+            val threads = if (hasThreads) 8 else 2
+            val rounds = if (hasThreads) 6 else 1
             val failures =
                 withContext(Dispatchers.Default) {
                     (0 until threads)
