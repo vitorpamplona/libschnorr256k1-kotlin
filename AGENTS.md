@@ -77,6 +77,9 @@ the C libraries.
 - Before pushing: `./gradlew spotlessApply`, then
   `./gradlew :schnorr256k1-kotlin:checkKotlinAbi :schnorr256k1-kotlin:jvmTest :schnorr256k1-kotlin:testAndroidHostTest :schnorr256k1-kotlin:linuxX64Test :schnorr256k1-kotlin:jsNodeTest :schnorr256k1-kotlin:wasmJsNodeTest :schnorr256k1-kotlin:compileCommonMainKotlinMetadata :schnorr256k1-kotlin:compileNativeMainKotlinMetadata :schnorr256k1-kotlin:compileAppleMainKotlinMetadata`
   (the pre-push hook runs these; `./gradlew installGitHook` installs it).
+- **Compiler warnings are errors** on every compilation, main and test (`warningsAsErrors`, on by
+  default and forced on by the pre-push hook); `-PwarningsAsErrors=false` turns it off locally
+  while iterating.
 - **Explicit API mode** is on: every public declaration says `public`, and
   `schnorr256k1-kotlin/api/` records the public ABI. A deliberate API change runs
   `./gradlew :schnorr256k1-kotlin:updateKotlinAbi` (it needs the Android SDK; on Linux the Apple

@@ -161,7 +161,7 @@ class Schnorr256k1ApiParityTest {
         libsecp: ByteArray?,
     ) {
         same("$what vs libsecp256k1", kotlin, libsecp)
-        val agree = if (kotlin == null || cLib == null) kotlin == cLib else kotlin.contentEquals(cLib)
+        val agree = if (kotlin == null || cLib == null) kotlin === cLib else kotlin.contentEquals(cLib)
         if (!agree) println("C DIFFERS ($what, ${System.getProperty("os.arch")}): kotlin=${kotlin?.toHexKey()} c=${cLib?.toHexKey()}")
     }
 

@@ -15,7 +15,8 @@ echo "Running test... "
 # The same checks as CI's build job. The Apple tests need a Mac; CI's test-apple job runs them.
 # The metadata compiles catch a missing opt-in in the shared native source sets (the mulhi
 # cinterop's @GCUnsafeCall) and Apple-only drift, on Linux.
-./gradlew spotlessCheck :schnorr256k1-kotlin:checkKotlinAbi :schnorr256k1-kotlin:jvmTest :schnorr256k1-kotlin:testAndroidHostTest :schnorr256k1-kotlin:linuxX64Test :schnorr256k1-kotlin:jsNodeTest :schnorr256k1-kotlin:wasmJsNodeTest :schnorr256k1-kotlin:compileCommonMainKotlinMetadata :schnorr256k1-kotlin:compileNativeMainKotlinMetadata :schnorr256k1-kotlin:compileAppleMainKotlinMetadata
+# -PwarningsAsErrors=true: compiler warnings fail the push even if ~/.gradle/gradle.properties turns them off.
+./gradlew -PwarningsAsErrors=true spotlessCheck :schnorr256k1-kotlin:checkKotlinAbi :schnorr256k1-kotlin:jvmTest :schnorr256k1-kotlin:testAndroidHostTest :schnorr256k1-kotlin:linuxX64Test :schnorr256k1-kotlin:jsNodeTest :schnorr256k1-kotlin:wasmJsNodeTest :schnorr256k1-kotlin:compileCommonMainKotlinMetadata :schnorr256k1-kotlin:compileNativeMainKotlinMetadata :schnorr256k1-kotlin:compileAppleMainKotlinMetadata
 
 status=$?
 
