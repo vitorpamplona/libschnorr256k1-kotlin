@@ -38,7 +38,7 @@ import fr.acinq.secp256k1.Secp256k1 as NativeSecp256k1
  */
 class Secp256k1AllocationTest {
     private val mx = ManagementFactory.getThreadMXBean() as ThreadMXBean
-    private val tid = Thread.currentThread().id
+    private val tid = Thread.currentThread().threadId()
 
     private fun bytesPerOp(
         name: String,
