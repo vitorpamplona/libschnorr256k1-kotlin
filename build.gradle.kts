@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 
 plugins {
@@ -58,4 +59,19 @@ subprojects {
     val klibPathBase = "-Xklib-relative-path-base=${rootDir.absolutePath}"
     tasks.withType<KotlinNativeCompile>().configureEach { compilerOptions.freeCompilerArgs.add(klibPathBase) }
     tasks.withType<Kotlin2JsCompile>().configureEach { compilerOptions.freeCompilerArgs.add(klibPathBase) }
+}
+
+// Compiler warnings are errors on every compilation (main and test, every target). On by default so
+// local, pre-push and CI builds share the same compiler arguments; -PwarningsAsErrors=false turns it
+// off locally while iterating.
+val warningsAsErrors =
+    providers
+        .gradleProperty("warningsAsErrors")
+        .map { it.toBoolean() }
+        .orElse(true)
+
+subprojects {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(warningsAsErrors)
+    }
 }
