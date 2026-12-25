@@ -1,16 +1,16 @@
 [versions]
-agp = "9.5.0"
+agp = "9.5.3"
 androidxTestJunit = "1.3.0"
 androidxTestRunner = "1.7.0"
 android-compileSdk = "37"
 android-minSdk = "26"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinxCoroutines = "1.11.0"
 magpie = "0.2.3"
 mavenPublish = "0.37.0"
 # libschnorr256k1-kmp 1.1.0's code, built by JitPack at that commit (settings.gradle.kts): a test dependency.
 schnorr256k1Kmp = "f19cabc890"
-secp256k1Kmp = "0.24.0"
+secp256k1Kmp = "0.26.0"
 spotless = "8.12.0"
 
 [libraries]
